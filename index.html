@@ -617,10 +617,9 @@ function speakSegment(s, i, segs, k, afterCancel) {
   const seg = segs[k];
   const u = new SpeechSynthesisUtterance(unspace(seg.text).trim());
   tts.u = u;
-  const v = currentVoice();
-  if (v) u.voice = v;
-  u.lang = "th-TH";
   const vp = voiceFor(seg.who);
+  if (vp.voice) u.voice = vp.voice;
+  u.lang = "th-TH";
   u.rate = Math.min(2, curRate() * vp.rate);
   u.pitch = vp.pitch;
   u.onstart = () => { if (u === tts.u) sbTalk(seg.who); };
@@ -658,12 +657,33 @@ function lineSegments(s, i) {
     { text: text.slice(q2 + 1), who: "narrator" },
   ].filter(x => x.text.trim());
 }
+// Voice for a speaker: the learner's chosen voice, except that in storybook mode a cast
+// member with a voice.gender gets a Thai voice of that gender when the device has one
+// (e.g. Edge's Niwat / Premwadee).
 function voiceFor(who) {
   const cast = sb.active && sb.cast;
   const c = cast && (who === "narrator" ? cast.narrator : (cast.characters || {})[who]);
   const v = (c && c.voice) || {};
   const clamp = (x, lo, hi) => (typeof x === "number" && isFinite(x) ? Math.max(lo, Math.min(hi, x)) : 1);
-  return { pitch: clamp(v.pitch, 0.1, 2), rate: clamp(v.rate, 0.5, 1.5) };
+  let pitch = clamp(v.pitch, 0.1, 2), voice = currentVoice();
+  const g = (v.gender === "male" || v.gender === "female") && voiceOfGender(v.gender);
+  // a different voice already sounds distinct, so only nudge the pitch; the narrator's own voice keeps the full shift
+  if (g && g !== voice) { voice = g; pitch = 1 + (pitch - 1) / 2; }
+  return { pitch, rate: clamp(v.rate, 0.5, 1.5), voice };
+}
+// speechSynthesis doesn't report a voice's gender, so go by the known Thai voice names
+const THAI_VOICE_GENDER = [[/niwat/i, "male"], [/premwadee|achara|kanya|narisa|pattara/i, "female"]];
+function voiceGender(v) {
+  const hit = THAI_VOICE_GENDER.find(([re]) => re.test(v.name));
+  return hit ? hit[1] : null;
+}
+function voiceOfGender(gender) {
+  const vs = thaiVoices().filter(v => voiceGender(v) === gender);
+  const chosen = currentVoice();
+  return vs.find(v => /natural|online/i.test(v.name)) // neural voices first (Edge: Niwat, Premwadee)
+    || (vs.includes(chosen) && chosen)                 // then the learner's pick, if it fits
+    || vs.find(v => /enhanced|premium/i.test(v.name))
+    || vs[0] || null;
 }
 function ttsStop(reset) {
   tts.playing = false; tts.u = null; tts.single = false;
