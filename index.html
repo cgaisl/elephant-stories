@@ -177,6 +177,81 @@
   .muted { color: var(--muted); font-size: .9rem; }
   .hidden { display: none !important; }
   code { background: var(--chip-bg); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+  /* ---------- storybook ---------- */
+  #sbButtons { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .7rem; }
+  #sbButtons button { font-size: .85rem; padding: .25rem .6rem; }
+  #sbToggle.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  #sbWrap { margin-bottom: 1rem; }
+  #sbScreen { background: #1d1a17; border-radius: 14px; overflow: hidden; }
+  #sbStage { position: relative; aspect-ratio: 16 / 9; cursor: pointer; background: #1d1a17; overflow: hidden; }
+  #sbStage .sb-layer { position: absolute; inset: 0; transition: opacity .8s ease; }
+  #sbStage svg.sb-scene { display: block; width: 100%; height: 100%; }
+  #sbLoading { position: absolute; inset: 0; display: grid; place-items: center; color: #cfc6b8; font-size: .95rem; padding: 1rem; text-align: center; }
+  #sbBigPlay {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 4.2rem; height: 4.2rem; border-radius: 50%; border: none;
+    background: rgba(29, 26, 23, .55); color: #fff; font-size: 1.7rem; pointer-events: none;
+    display: grid; place-items: center; padding-left: .3rem;
+  }
+  #sbSubs { padding: .7rem 1rem .85rem; min-height: 3.2rem; text-align: center; line-height: 1.45; }
+  #sbSubs > div { margin: .1rem 0; }
+  #sbSubs .sb-th { color: #fff; font-size: clamp(1.15rem, 2.6vw, 1.6rem); font-weight: 600; }
+  #sbSubs .sb-rom { color: #f3d9a4; font-size: clamp(.95rem, 1.9vw, 1.15rem); font-family: -apple-system, "Segoe UI", sans-serif; }
+  #sbSubs .sb-en { color: #bfdcf2; font-size: clamp(.9rem, 1.8vw, 1.08rem); font-family: -apple-system, "Segoe UI", sans-serif; }
+  #sbSubs.no-th .sb-th, #sbSubs.no-rom .sb-rom, #sbSubs.no-en .sb-en { display: none; }
+  #sbBar { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin-top: .6rem; }
+  #sbBar .sp { flex: 1; }
+  #sbBar .lbl { font-size: .85rem; color: var(--muted); }
+  #sbBar button { font-size: .85rem; padding: .25rem .6rem; }
+  #sbBar button.sub[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+  #sbBar button.sub[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  #sbWrap:fullscreen { background: #000; display: flex; flex-direction: column; padding: 0 0 .6rem; }
+  #sbWrap:fullscreen #sbScreen { flex: 1; display: flex; flex-direction: column; border-radius: 0; min-height: 0; }
+  #sbWrap:fullscreen #sbStage { flex: 1; aspect-ratio: auto; min-height: 0; }
+  #sbWrap:fullscreen #sbSubs .sb-th { font-size: 2rem; }
+  #sbWrap:fullscreen #sbSubs .sb-rom, #sbWrap:fullscreen #sbSubs .sb-en { font-size: 1.35rem; }
+  #sbWrap:fullscreen #sbBar { padding: 0 1rem; }
+  /* scene parts: every animated part rotates/scales about its own box (pivot via data-pivot) */
+  .sb-scene .sb-pos, .sb-scene .sb-flip { transform-box: view-box; transform-origin: 0 0; }
+  .sb-scene .sb-pos { transition: opacity .5s ease; }
+  .sb-scene .sb-hidden { opacity: 0; }
+  .sb-scene .sb-anim { transform-box: fill-box; transform-origin: 50% 100%; animation: sbBreathe 2.8s ease-in-out infinite; }
+  .sb-scene .sb-eye, .sb-scene .sb-leg-a, .sb-scene .sb-leg-b, .sb-scene .sb-arm, .sb-scene .sb-wave,
+  .sb-scene .sb-tail, .sb-scene .sb-ear, .sb-scene .sb-head { transform-box: fill-box; }
+  .sb-scene .sb-eye { transform-origin: 50% 50%; animation: sbBlink 4.6s infinite; }
+  .sb-scene .sb-tail { animation: sbWag 1.5s ease-in-out infinite alternate; }
+  .sb-scene .sb-ear { animation: sbEar 5s ease-in-out infinite; }
+  .sb-scene .pose-walk .sb-anim { animation: sbBob .34s ease-in-out infinite alternate; }
+  .sb-scene .pose-walk .sb-leg-a { animation: sbStride .34s ease-in-out infinite alternate; }
+  .sb-scene .pose-walk .sb-leg-b { animation: sbStride .34s ease-in-out infinite alternate-reverse; }
+  .sb-scene .pose-walk .sb-arm { animation: sbArmSwing .34s ease-in-out infinite alternate-reverse; }
+  .sb-scene .pose-walk .sb-wave { animation: sbArmSwing .34s ease-in-out infinite alternate; }
+  .sb-scene .pose-hop .sb-anim { animation: sbHop .72s cubic-bezier(.3, 0, .4, 1) infinite; }
+  .sb-scene .pose-hop .sb-arm, .sb-scene .pose-hop .sb-wave { animation: sbArmSwing .36s ease-in-out infinite alternate; }
+  .sb-scene .pose-wave .sb-wave { animation: sbWave .45s ease-in-out infinite alternate; }
+  .sb-scene .pose-nod .sb-head { animation: sbNod .5s ease-in-out infinite alternate; }
+  .sb-scene .sb-mouth-smile, .sb-scene .sb-mouth-sad, .sb-scene .sb-mouth-open { display: none; }
+  .sb-scene .mood-happy .sb-mouth-rest, .sb-scene .mood-sad .sb-mouth-rest { display: none; }
+  .sb-scene .mood-happy .sb-mouth-smile, .sb-scene .mood-sad .sb-mouth-sad { display: inline; }
+  .sb-scene .talking .sb-mouth-open { display: inline; animation: sbMouthOpen .3s steps(1) infinite; }
+  .sb-scene .talking .sb-mouth-rest, .sb-scene .talking .sb-mouth-smile, .sb-scene .talking .sb-mouth-sad { animation: sbMouthShut .3s steps(1) infinite; }
+  .sb-scene .sb-tint { mix-blend-mode: multiply; pointer-events: none; transition: opacity 1s; }
+  #sbStage.sb-paused * { animation-play-state: paused !important; }
+  @keyframes sbBreathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, .985); } }
+  @keyframes sbBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  @keyframes sbWag { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+  @keyframes sbEar { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-6deg); } 96% { transform: rotate(4deg); } }
+  @keyframes sbBob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+  @keyframes sbStride { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  @keyframes sbArmSwing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  @keyframes sbHop { 0%, 100% { transform: translateY(0) scale(1.03, .96); } 15% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-38px) scale(.98, 1.03); } 85% { transform: translateY(0) scale(1, 1); } }
+  @keyframes sbWave { from { transform: rotate(-150deg); } to { transform: rotate(-112deg); } }
+  @keyframes sbNod { from { transform: rotate(-2deg); } to { transform: rotate(7deg); } }
+  @keyframes sbMouthOpen { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes sbMouthShut { 0% { opacity: 0; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sb-scene * { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+  }
   @media (max-width: 720px) {
     .layout { grid-template-columns: 1fr; }
     nav#storyList {
@@ -185,6 +260,9 @@
     }
     nav#storyList a { white-space: nowrap; }
     main { padding: 1.25rem 1.1rem 2rem; }
+    #sbScreen { margin: 0 -1.1rem; border-radius: 0; } /* storybook runs edge to edge on phones */
+    #sbBigPlay { width: 3rem; height: 3rem; font-size: 1.2rem; }
+    #sbSubs { padding: .55rem .7rem .65rem; }
   }
 </style>
 </head>
@@ -233,6 +311,32 @@
         <button id="copyStory" title="Copy the whole story (unspaced)">⧉</button>
       </div>
       <div id="storyTitleEn" class="hidden"></div>
+      <div id="sbButtons">
+        <button id="sbToggle" class="hidden" title="Watch this story as an animated storybook">🎬 Storybook</button>
+        <button id="sbMake" class="hidden" title="Ask the tutor to draw an animated storybook for this story">🎨 Make storybook</button>
+      </div>
+    </div>
+    <div id="sbWrap" class="hidden">
+      <div id="sbScreen">
+        <div id="sbStage" class="sb-paused" title="Play / pause">
+          <div class="sb-layers"></div>
+          <div id="sbBigPlay">▶</div>
+          <div id="sbLoading" class="hidden"></div>
+        </div>
+        <div id="sbSubs"><div class="sb-th"></div><div class="sb-rom" lang="th-Latn"></div><div class="sb-en" lang="en"></div></div>
+      </div>
+      <div id="sbBar">
+        <button id="sbPlay" title="Play / pause">▶</button>
+        <button id="sbPrev" title="Previous line">‹</button>
+        <button id="sbNext" title="Next line">›</button>
+        <span class="lbl">Subtitles</span>
+        <button class="sub" data-sub="th" title="Thai script">ไทย</button>
+        <button class="sub" data-sub="rom" title="Romanization (Paiboon-style, with tones)">Rom</button>
+        <button class="sub" data-sub="en" title="English translation">EN</button>
+        <span class="sp"></span>
+        <button id="sbRedo" title="Ask the tutor to redraw this storybook">↻ Regenerate</button>
+        <button id="sbFull" title="Fullscreen">⛶</button>
+      </div>
     </div>
     <div id="ttsBar" class="hidden">
       <div id="ttsControls">
@@ -262,6 +366,21 @@
   <div style="display:flex; gap:.6rem; justify-content:flex-end; margin-top:.75rem">
     <button id="requestCancel">Cancel</button>
     <button id="requestGo" class="primary">Open GitHub issue</button>
+  </div>
+</dialog>
+
+<dialog id="sbDialog">
+  <h2 id="sbDialogTitle" style="margin-bottom:.75rem">Make a storybook</h2>
+  <p class="muted" style="margin-bottom:.5rem">
+    The tutor draws an animated storybook for <b id="sbDialogStory"></b>: illustrated scenes with
+    the story's cast, Thai / romanization / English subtitles and character voices. The story text
+    and your vocabulary are not touched. This opens a prefilled GitHub issue; submitting it starts
+    the workflow, and the storybook appears here a few minutes later (hit ↻). Optional wishes below.
+  </p>
+  <textarea id="sbText" placeholder="e.g. make the river scene at sunset, give Jo a bunch of bananas…"></textarea>
+  <div style="display:flex; gap:.6rem; justify-content:flex-end; margin-top:.75rem">
+    <button id="sbCancel">Cancel</button>
+    <button id="sbGo" class="primary">Open GitHub issue</button>
   </div>
 </dialog>
 
@@ -347,6 +466,8 @@ async function loadAll() {
     .filter(f => /^story-\d+\.md$/.test(f.name))
     .sort((a, b) => num(a.name) - num(b.name));
   const texts = await Promise.all(files.map(f => gh(`stories/${f.name}`)));
+  const names = new Set(listing.map(f => f.name));
+  sbReset();
   state.stories = files.map((f, i) => {
     const lines = texts[i].trim().split("\n");
     let en = "", dive = null;
@@ -359,12 +480,15 @@ async function loadAll() {
       if (!l || l.startsWith("<!--")) continue;
       (dive || body).push(l);
     }
+    const sbFile = f.name.replace(/\.md$/, ".storybook.json");
     return {
       n: num(f.name),
       title: lines[0].replace(/^#\s*/, ""),
       en,
       lines: body,
       dive: dive || [],
+      sbFile,
+      sb: names.has(sbFile), // an animated storybook exists for this story
     };
   });
   state.vocab = parseVocab(vocabMd);
@@ -422,6 +546,7 @@ function renderStory(n) {
     .join("");
   renderNewWords(n);
   renderDive(s);
+  sbSetup(s); // before setupTts: its reset must not drive the previous story's scenes
   setupTts(s);
   $("readerLayout").scrollIntoView();
 }
@@ -482,45 +607,80 @@ function speakFrom(i, opts) {
   const busy = SS.speaking || SS.pending;
   if (busy) SS.cancel();
   tts.single = !!(opts && opts.single); // play one line, then stop there
-  tts.line = i; tts.playing = true; tts.started = true;
-  $("ttsPlay").textContent = "⏸";
+  tts.line = i; tts.playing = true; tts.started = true; tts.ended = false;
   updateTtsUI();
-  const u = new SpeechSynthesisUtterance(unspace(s.lines[i]));
+  // A line is one utterance — or, in storybook mode, narration + the quoted
+  // speech in the speaking character's voice (pitch/speed from the cast file).
+  speakSegment(s, i, lineSegments(s, i), 0, busy);
+}
+function speakSegment(s, i, segs, k, afterCancel) {
+  const seg = segs[k];
+  const u = new SpeechSynthesisUtterance(unspace(seg.text).trim());
   tts.u = u;
   const v = currentVoice();
   if (v) u.voice = v;
   u.lang = "th-TH";
-  u.rate = curRate();
+  const vp = voiceFor(seg.who);
+  u.rate = Math.min(2, curRate() * vp.rate);
+  u.pitch = vp.pitch;
+  u.onstart = () => { if (u === tts.u) sbTalk(seg.who); };
   u.onend = () => {
     if (u !== tts.u || !tts.playing) return;
-    if (tts.single) ttsStop(false); // keep focus on this line
+    sbTalk(null);
+    if (k + 1 < segs.length) speakSegment(s, i, segs, k + 1, false);
+    else if (tts.single) ttsStop(false); // keep focus on this line
     else if (i + 1 < s.lines.length) speakFrom(i + 1);
+    else if (sb.active) { ttsStop(false); tts.ended = true; } // storybook: stay on the last scene
     else ttsStop(true);
   };
   u.onerror = e => {
     if (u !== tts.u || !tts.playing) return;
+    sbTalk(null);
     ttsStop(false);
     if (e.error && e.error !== "canceled" && e.error !== "interrupted")
       $("ttsPos").textContent = "voice failed — try another";
   };
   // Chrome silently drops an utterance spoken right after cancel(),
   // especially for remote voices — give it a beat.
-  if (busy) setTimeout(() => { if (u === tts.u && tts.playing) SS.speak(u); }, 80);
+  if (afterCancel) setTimeout(() => { if (u === tts.u && tts.playing) SS.speak(u); }, 80);
   else SS.speak(u);
+}
+function lineSegments(s, i) {
+  const text = s.lines[i];
+  const L = sb.active && sb.ready && sb.data.lines[i];
+  const who = L && L.speaker && L.speaker !== "narrator" ? L.speaker : "narrator";
+  if (who === "narrator") return [{ text, who }];
+  const q1 = text.indexOf('"'), q2 = text.lastIndexOf('"');
+  if (q1 < 0 || q2 <= q1) return [{ text, who }];
+  return [
+    { text: text.slice(0, q1), who: "narrator" },
+    { text: text.slice(q1 + 1, q2), who },
+    { text: text.slice(q2 + 1), who: "narrator" },
+  ].filter(x => x.text.trim());
+}
+function voiceFor(who) {
+  const cast = sb.active && sb.cast;
+  const c = cast && (who === "narrator" ? cast.narrator : (cast.characters || {})[who]);
+  const v = (c && c.voice) || {};
+  const clamp = (x, lo, hi) => (typeof x === "number" && isFinite(x) ? Math.max(lo, Math.min(hi, x)) : 1);
+  return { pitch: clamp(v.pitch, 0.1, 2), rate: clamp(v.rate, 0.5, 1.5) };
 }
 function ttsStop(reset) {
   tts.playing = false; tts.u = null; tts.single = false;
   if (SS) SS.cancel();
+  sbTalk(null);
   if (reset) { tts.line = 0; tts.started = false; }
-  $("ttsPlay").textContent = "▶";
   updateTtsUI();
 }
 function updateTtsUI() {
   const s = curStory();
+  $("ttsPlay").textContent = $("sbPlay").textContent = tts.playing ? "⏸" : "▶";
   $("ttsSeek").value = tts.line;
   $("ttsPos").textContent = s ? `${tts.line + 1} / ${s.lines.length}` : "";
   document.querySelectorAll("#storyBody p").forEach(p =>
     p.classList.toggle("speaking", tts.started && +p.dataset.line === tts.line));
+  sbShow(tts.line);
+  sbSetPlaying(tts.playing);
 }
 function populateVoices() {
   const sel = $("ttsVoice");
@@ -537,6 +697,7 @@ function populateVoices() {
   $("ttsControls").classList.toggle("hidden", !vs.length);
   $("ttsNoVoice").classList.toggle("hidden", !!vs.length);
   $("storyBody").classList.toggle("no-tts", !vs.length);
+  $("sbPlay").classList.toggle("hidden", !vs.length);
 }
 function setupTts(s) {
   ttsStop(true);
@@ -546,10 +707,12 @@ function setupTts(s) {
   if (SS) populateVoices();
   updateTtsUI();
 }
-$("ttsPlay").onclick = () => {
-  if (tts.playing) { tts.playing = false; tts.u = null; SS.cancel(); $("ttsPlay").textContent = "▶"; updateTtsUI(); }
-  else speakFrom(tts.line);
-};
+function ttsToggle() {
+  if (!SS) return;
+  if (tts.playing) { tts.playing = false; tts.u = null; SS.cancel(); sbTalk(null); updateTtsUI(); }
+  else speakFrom(tts.ended ? 0 : tts.line);
+}
+$("ttsPlay").onclick = ttsToggle;
 $("ttsSeek").oninput = e => { tts.line = +e.target.value; tts.started = true; updateTtsUI(); };
 $("ttsSeek").onchange = e => { if (tts.playing) speakFrom(+e.target.value); };
 $("ttsRateBtn").onclick = () => {
@@ -578,6 +741,412 @@ $("storyBody").onclick = e => {
   }
   const b = e.target.closest && e.target.closest("button.lineplay");
   if (b) speakFrom(+b.dataset.line, { single: true });
+};
+
+/* ---------- animated storybook ----------
+   Optional per story: stories/story-NN.storybook.json plus shared art in the story repo's
+   storybook/ folder (cast.json, characters/, backgrounds/, props/) — all fetched through the
+   same GitHub API + token path as the stories. Scenes are composed here from the reusable SVG
+   sheets and driven line by line by the TTS player above. The format is documented in the
+   story repo's CLAUDE.md ("Animated storybooks"). */
+const SVGNS = "http://www.w3.org/2000/svg";
+const SB_W = 1600, SB_H = 900, SB_GROUND = 800;
+const SB_TINT = { morning: ["#fff0c8", .22], evening: ["#ff9a5c", .42], night: ["#2c3f7a", .62] };
+const SB_TAGS = new Set("svg g path circle ellipse rect line polyline polygon defs linearGradient radialGradient stop clipPath mask use".split(" "));
+const sb = {
+  on: localStorage.getItem("sbMode") !== "off", // storybook mode is the default where one exists
+  active: false, ready: false, story: null, data: null, cast: null,
+  assets: new Map(), got: new Map(), uid: 0,
+  scene: -1, line: -1, chars: {}, anims: new Set(), playing: false,
+};
+const sbSubsOn = new Set((localStorage.getItem("sbSubs") ?? "th,rom,en").split(",").filter(Boolean));
+const sbOkId = x => typeof x === "string" && /^[a-z0-9][a-z0-9-]*$/.test(x);
+const sbNum = (x, d) => (typeof x === "number" && isFinite(x) ? x : d);
+
+function sbReset() { // fresh load from GitHub: drop cached art
+  sbExit();
+  sb.cast = null; sb.assets.clear(); sb.got.clear();
+}
+function sbSetup(s) {
+  const on = s.sb && sb.on;
+  $("sbToggle").classList.toggle("hidden", !s.sb);
+  $("sbToggle").classList.toggle("on", on);
+  $("sbToggle").setAttribute("aria-pressed", on);
+  $("sbMake").classList.toggle("hidden", s.sb);
+  if (on) { if (sb.story !== s.n) sbEnter(s); }
+  else if (sb.active) sbExit();
+}
+function sbExit() {
+  for (const a of [...sb.anims]) a.cancel();
+  Object.assign(sb, { active: false, ready: false, story: null, data: null, scene: -1, line: -1, chars: {} });
+  $("sbStage").querySelector(".sb-layers").innerHTML = "";
+  $("sbWrap").classList.add("hidden");
+  if (document.fullscreenElement === $("sbWrap")) document.exitFullscreen();
+}
+function sbLoading(msg) {
+  $("sbLoading").textContent = msg || "";
+  $("sbLoading").classList.toggle("hidden", !msg);
+}
+async function sbEnter(s) {
+  sbExit();
+  sb.active = true; sb.story = s.n;
+  $("sbWrap").classList.remove("hidden");
+  sbSubtitleButtons();
+  sbLoading("Loading storybook…");
+  try {
+    if (!sb.cast) sb.cast = JSON.parse(await gh("storybook/cast.json"));
+    const data = JSON.parse(await gh(`stories/${s.sbFile}`));
+    if (!Array.isArray(data.lines) || !Array.isArray(data.scenes)) throw new Error("not a storybook file");
+    const paths = new Set();
+    for (const sc of data.scenes) {
+      if (sbOkId(sc.background)) paths.add(`storybook/backgrounds/${sc.background}.svg`);
+      for (const c of sc.characters || []) if (sbOkId(c.id)) paths.add(`storybook/characters/${c.id}.svg`);
+      for (const p of sc.props || []) if (sbOkId(p.id)) paths.add(`storybook/props/${p.id}.svg`);
+    }
+    // a missing or broken drawing is left out of the scene, never fatal
+    await Promise.all([...paths].map(p => sbAsset(p).catch(() => null)));
+    if (sb.story !== s.n || !sb.active) return;
+    sb.data = data; sb.ready = true;
+    sbLoading(null);
+    sbShow(tts.line);
+    sbSetPlaying(tts.playing);
+  } catch (e) {
+    if (sb.story === s.n) sbLoading("Couldn't load the storybook — " + e.message);
+  }
+}
+function sbAsset(path) {
+  if (!sb.assets.has(path)) {
+    const p = gh(path).then(t => { const a = sbClean(t, `sb${++sb.uid}-`); sb.got.set(path, a); return a; });
+    p.catch(() => sb.assets.delete(path));
+    sb.assets.set(path, p);
+  }
+  return sb.assets.get(path);
+}
+// Repo art is inlined into the page, so it's sanitized first: shape elements only (no script,
+// style, text, images, links or SMIL), no event handlers, only in-file #references — and ids
+// get a per-file prefix so gradients from different drawings can't collide.
+function sbClean(text, prefix) {
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const root = doc.documentElement;
+  if (root.localName !== "svg" || root.namespaceURI !== SVGNS || doc.getElementsByTagName("parsererror").length)
+    throw new Error("not an SVG");
+  const walk = el => {
+    for (const c of [...el.children]) {
+      if (c.namespaceURI !== SVGNS || !SB_TAGS.has(c.localName)) c.remove();
+      else walk(c);
+    }
+    for (const a of [...el.attributes]) {
+      const n = a.name.toLowerCase(), v = a.value;
+      if (n.startsWith("on") || n === "style" || n === "class" && /[^\w\s-]/.test(v)) el.removeAttribute(a.name);
+      else if (n === "href" || n === "xlink:href") {
+        if (v.startsWith("#")) el.setAttribute(a.name, "#" + prefix + v.slice(1));
+        else el.removeAttribute(a.name);
+      } else if (n === "id") el.setAttribute("id", prefix + v);
+      else if (/url\(/i.test(v)) el.setAttribute(a.name, v
+        .replace(/url\(\s*['"]?#([^)'"\s]+)['"]?\s*\)/gi, (m, id) => `url(#${prefix}${id})`)
+        .replace(/url\((?!#)[^)]*\)/gi, "none"));
+    }
+  };
+  walk(root);
+  const vb = (root.getAttribute("viewBox") || "0 0 100 100").trim().split(/[\s,]+/).map(Number);
+  if (vb.length !== 4 || vb.some(x => !isFinite(x)) || vb[2] <= 0 || vb[3] <= 0) throw new Error("SVG needs a viewBox");
+  return { vb, root };
+}
+function sbEl(tag, attrs = {}) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function sbInst(path) { // a fresh, live copy of a loaded drawing
+  const a = sb.got.get(path);
+  if (!a) return null;
+  const node = document.importNode(a.root, true);
+  node.querySelectorAll("[data-pivot]").forEach(p => {
+    if (/^[\d.]+%? [\d.]+%?$/.test(p.dataset.pivot)) p.style.transformOrigin = p.dataset.pivot;
+  });
+  // desynchronize blinking between characters
+  const d = (-Math.random() * 4.6).toFixed(2) + "s";
+  node.querySelectorAll(".sb-eye").forEach(e => { e.style.animationDelay = d; });
+  return node;
+}
+function sbFit(node, vb, scale) { // bottom-centre of the drawing sits at the local origin
+  const w = vb[2] * scale, h = vb[3] * scale;
+  node.setAttribute("x", -w / 2); node.setAttribute("y", -h);
+  node.setAttribute("width", w); node.setAttribute("height", h);
+  node.setAttribute("overflow", "visible");
+}
+function sbLineSecs(i) {
+  const s = curStory();
+  const chars = s && s.lines[i] ? unspace(s.lines[i]).replace(/\s|"/g, "").length : 10;
+  return (chars / 11 + 0.8) / curRate();
+}
+function sbSceneSecs(sc, from) {
+  let t = 0;
+  for (let L = from || sc.lines[0]; L <= sc.lines[1]; L++) t += sbLineSecs(L - 1);
+  return Math.max(4, t);
+}
+function sbSceneOf(L) {
+  return sb.data.scenes.findIndex(sc =>
+    Array.isArray(sc.lines) && L >= sc.lines[0] && L <= sc.lines[1]);
+}
+
+/* scene state: the characters' starting placement, folded with each line's cues */
+function sbCuesFor(sc, L) {
+  const cues = {};
+  if (L === sc.lines[0])
+    for (const c of sc.characters || []) if (c.to != null) cues[c.id] = { to: c.to };
+  const extra = sc.cues && sc.cues[String(L)];
+  if (extra) for (const id in extra) cues[id] = { ...(cues[id] || {}), ...extra[id] };
+  return cues;
+}
+function sbStateAt(sc, upto) {
+  const st = {};
+  for (const c of sc.characters || []) st[c.id] = {
+    x: sbNum(c.x, SB_W / 2), y: sbNum(c.y, SB_GROUND), scale: sbNum(c.scale, 1),
+    facing: c.facing === "left" ? "left" : "right", pose: c.pose || "stand",
+    mood: c.mood || "neutral", hidden: !!c.hidden,
+  };
+  for (let L = sc.lines[0]; L <= upto; L++) {
+    const cues = sbCuesFor(sc, L);
+    for (const id in cues) {
+      const s = st[id], cu = cues[id];
+      if (!s) continue;
+      if (typeof cu.to === "number") s.x = cu.to;
+      if (cu.pose) s.pose = cu.pose;
+      if (cu.mood) s.mood = cu.mood;
+      if (cu.facing) s.facing = cu.facing === "left" ? "left" : "right";
+      if (cu.show) s.hidden = false;
+      if (cu.hide) s.hidden = true;
+    }
+  }
+  return st;
+}
+
+/* building a scene */
+function sbMakeChar(def) {
+  const path = `storybook/characters/${def.id}.svg`;
+  const node = sbInst(path);
+  if (!node) return null;
+  sbFit(node, sb.got.get(path).vb, 1);
+  const pos = sbEl("g", { class: "sb-pos" }), flip = sbEl("g", { class: "sb-flip" }), anim = sbEl("g", { class: "sb-anim" });
+  anim.append(node); flip.append(anim); pos.append(flip);
+  return { id: def.id, pos, flip, x: null, st: null, move: null, talking: false };
+}
+function sbLook(c, pose, facing) {
+  const s = c.st;
+  c.pos.setAttribute("class", `sb-pos pose-${/^\w+$/.test(pose) ? pose : "stand"} mood-${/^\w+$/.test(s.mood) ? s.mood : "neutral"}` +
+    (c.talking ? " talking" : "") + (s.hidden ? " sb-hidden" : ""));
+  c.flip.style.transform = facing === "left" ? "scaleX(-1)" : "none";
+}
+function sbApplyChar(c, s, animate) {
+  if (!s) return;
+  const tf = x => `translate(${x}px, ${s.y}px) scale(${s.scale})`;
+  if (c.move) { const m = c.move; c.move = null; m.cancel(); }
+  const from = c.x;
+  c.x = s.x; c.st = s;
+  c.pos.style.transform = tf(s.x);
+  if (animate && from != null && Math.abs(from - s.x) > 2 && !s.hidden) {
+    const dur = Math.max(1200, Math.min(4500, Math.abs(s.x - from) / 230 * 1000)) / curRate();
+    sbLook(c, "walk", s.x < from ? "left" : "right");
+    const m = sbAnimate(c.pos, [{ transform: tf(from) }, { transform: tf(s.x) }], { duration: dur, easing: "linear" });
+    c.move = m;
+    m.addEventListener("finish", () => { if (c.move === m) { c.move = null; sbLook(c, s.pose, s.facing); } });
+  } else sbLook(c, s.pose, s.facing);
+}
+function sbAnimate(el, keyframes, opts) {
+  const a = el.animate(keyframes, opts);
+  sb.anims.add(a);
+  const done = () => sb.anims.delete(a);
+  a.addEventListener("finish", done);
+  a.addEventListener("cancel", done);
+  if (!sb.playing) a.pause();
+  return a;
+}
+function sbBuild(si, atL, fresh) {
+  const sc = sb.data.scenes[si];
+  for (const a of [...sb.anims]) a.cancel();
+  const svg = sbEl("svg", { viewBox: `0 0 ${SB_W} ${SB_H}`, preserveAspectRatio: "xMidYMid meet", class: "sb-scene" });
+  const cam = sbEl("g", { class: "sb-cam" });
+  svg.append(cam);
+  const bgPath = `storybook/backgrounds/${sc.background}.svg`;
+  const bg = sbOkId(sc.background) && sbInst(bgPath);
+  if (bg) {
+    Object.entries({ x: 0, y: 0, width: SB_W, height: SB_H, preserveAspectRatio: "xMidYMid slice" })
+      .forEach(([k, v]) => bg.setAttribute(k, v));
+    cam.append(bg);
+  } else cam.append(sbEl("rect", { width: SB_W, height: SB_H, fill: "#bfe0b0" }));
+  // painter's order: farther (smaller y) first; props before characters on the same line
+  const items = [];
+  // (flat props — mats, puddles, paths — lie on the ground and go under everything)
+  for (const p of sc.props || []) if (sbOkId(p.id)) items.push({ y: sbNum(p.y, SB_GROUND), prop: p, flat: !!p.flat });
+  for (const c of sc.characters || []) if (sbOkId(c.id)) items.push({ y: sbNum(c.y, SB_GROUND), char: c });
+  items.sort((a, b) => (b.flat ? 1 : 0) - (a.flat ? 1 : 0) || a.y - b.y || (a.prop ? 0 : 1) - (b.prop ? 0 : 1));
+  sb.chars = {};
+  for (const it of items) {
+    if (it.prop) {
+      const path = `storybook/props/${it.prop.id}.svg`;
+      const node = sbInst(path);
+      if (!node) continue;
+      sbFit(node, sb.got.get(path).vb, 1);
+      const g = sbEl("g");
+      g.style.transform = `translate(${sbNum(it.prop.x, SB_W / 2)}px, ${it.y}px) scale(${sbNum(it.prop.scale, 1)})` +
+        (it.prop.facing === "left" ? " scaleX(-1)" : "");
+      g.style.transformBox = "view-box"; g.style.transformOrigin = "0 0";
+      g.append(node);
+      cam.append(g);
+    } else {
+      const c = sbMakeChar(it.char);
+      if (!c) continue;
+      cam.append(c.pos);
+      sb.chars[it.char.id] = c;
+    }
+  }
+  const tint = SB_TINT[sc.time];
+  if (tint) svg.append(sbEl("rect", { width: SB_W, height: SB_H, class: "sb-tint", fill: tint[0], opacity: tint[1] }));
+  const st = sbStateAt(sc, fresh ? atL - 1 : atL);
+  for (const id in sb.chars) sbApplyChar(sb.chars[id], st[id], false);
+  // crossfade from the previous scene
+  const box = $("sbStage").querySelector(".sb-layers");
+  const old = [...box.children];
+  const layer = document.createElement("div");
+  layer.className = "sb-layer";
+  layer.append(svg);
+  box.append(layer);
+  if (old.length) {
+    layer.style.opacity = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => { layer.style.opacity = 1; }));
+    setTimeout(() => old.forEach(o => o.remove()), 900);
+  }
+  sbCamera(cam, sc, atL);
+}
+function sbCamera(cam, sc, atL) { // slow Ken Burns drift across the scene's estimated duration
+  const c = sc.camera || {};
+  const move = c.move || "in";
+  if (move === "still") return;
+  const f = Array.isArray(c.focus) ? c.focus : [SB_W / 2, SB_H / 2];
+  let kf;
+  if (move === "out") kf = ["scale(1.12)", "scale(1)"];
+  else if (move === "pan-right") kf = ["translateX(70px) scale(1.1)", "translateX(-70px) scale(1.1)"];
+  else if (move === "pan-left") kf = ["translateX(-70px) scale(1.1)", "translateX(70px) scale(1.1)"];
+  else kf = ["scale(1)", "scale(1.12)"];
+  const pan = move.startsWith("pan");
+  cam.style.transformBox = "view-box";
+  cam.style.transformOrigin = pan ? `${SB_W / 2}px ${SB_H / 2}px` : `${sbNum(f[0], SB_W / 2)}px ${sbNum(f[1], SB_H / 2)}px`;
+  const total = sbSceneSecs(sc) * 1000;
+  const a = sbAnimate(cam, kf.map(transform => ({ transform })), { duration: total, easing: "ease-in-out", fill: "forwards" });
+  if (atL > sc.lines[0]) a.currentTime = Math.min(total, total - sbSceneSecs(sc, atL) * 1000);
+}
+
+/* driving it from the player */
+function sbShow(i) {
+  if (!sb.active || !sb.ready) return;
+  sbSubtitles(i);
+  const L = i + 1;
+  const si = sbSceneOf(L);
+  if (si < 0 || (si === sb.scene && L === sb.line)) return;
+  const sc = sb.data.scenes[si];
+  if (si !== sb.scene) {
+    const fresh = L === sc.lines[0];
+    sbBuild(si, L, fresh);
+    if (fresh) sbCue(sc, L);
+  } else if (L === sb.line + 1) sbCue(sc, L);
+  else { // jump within the scene: place everyone where they'd be by now
+    const st = sbStateAt(sc, L);
+    for (const id in sb.chars) sbApplyChar(sb.chars[id], st[id], false);
+  }
+  sb.scene = si; sb.line = L;
+}
+function sbCue(sc, L) { // animate only the characters this line moves or changes
+  const st = sbStateAt(sc, L);
+  for (const id in sbCuesFor(sc, L)) if (sb.chars[id]) sbApplyChar(sb.chars[id], st[id], true);
+}
+function sbSubtitles(i) {
+  const s = curStory();
+  const L = (sb.data && sb.data.lines[i]) || {};
+  const box = $("sbSubs");
+  const th = s && s.lines[i] ? s.lines[i] : "";
+  box.querySelector(".sb-th").textContent = state.spaced ? th : unspace(th);
+  box.querySelector(".sb-rom").textContent = L.rom || "";
+  box.querySelector(".sb-en").textContent = L.en || "";
+  for (const k of ["th", "rom", "en"]) box.classList.toggle("no-" + k, !sbSubsOn.has(k));
+}
+function sbSubtitleButtons() {
+  document.querySelectorAll("#sbBar button.sub").forEach(b =>
+    b.setAttribute("aria-pressed", sbSubsOn.has(b.dataset.sub)));
+}
+function sbSetPlaying(p) {
+  sb.playing = p;
+  $("sbStage").classList.toggle("sb-paused", !p);
+  $("sbBigPlay").classList.toggle("hidden", p || !sb.ready || !$("sbPlay").offsetParent);
+  for (const a of sb.anims) p ? a.play() : a.pause();
+}
+function sbTalk(who) {
+  for (const id in sb.chars) {
+    const c = sb.chars[id];
+    c.talking = id === who;
+    c.pos.classList.toggle("talking", c.talking);
+  }
+}
+function sbStep(d) {
+  const s = curStory();
+  if (!s) return;
+  const n = Math.max(0, Math.min(s.lines.length - 1, tts.line + d));
+  if (tts.playing) speakFrom(n);
+  else { tts.line = n; tts.started = true; tts.ended = false; updateTtsUI(); }
+}
+$("sbToggle").onclick = () => {
+  sb.on = !sb.on;
+  localStorage.setItem("sbMode", sb.on ? "on" : "off");
+  const s = curStory();
+  if (s) sbSetup(s);
+};
+$("sbStage").onclick = () => ($("sbPlay").offsetParent ? ttsToggle() : sbStep(1));
+$("sbPlay").onclick = ttsToggle;
+$("sbPrev").onclick = () => sbStep(-1);
+$("sbNext").onclick = () => sbStep(1);
+document.querySelectorAll("#sbBar button.sub").forEach(b => {
+  b.onclick = () => {
+    const k = b.dataset.sub;
+    sbSubsOn.has(k) ? sbSubsOn.delete(k) : sbSubsOn.add(k);
+    localStorage.setItem("sbSubs", [...sbSubsOn].join(","));
+    sbSubtitleButtons();
+    if (sb.ready) sbSubtitles(tts.line);
+  };
+});
+if (!document.fullscreenEnabled) $("sbFull").classList.add("hidden");
+$("sbFull").onclick = () =>
+  document.fullscreenElement ? document.exitFullscreen() : $("sbWrap").requestFullscreen().catch(() => {});
+document.addEventListener("keydown", e => {
+  if (!sb.active || e.target.closest("input, textarea, select, dialog")) return;
+  if (e.key === "ArrowRight") sbStep(1);
+  else if (e.key === "ArrowLeft") sbStep(-1);
+  else if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); ttsToggle(); }
+});
+
+/* request a storybook (make, or regenerate) */
+function sbRequest() {
+  const s = curStory();
+  if (!s) return;
+  $("sbDialogTitle").textContent = s.sb ? "Regenerate storybook" : "Make a storybook";
+  $("sbDialogStory").textContent = `story ${s.n}` + (s.en ? ` (${s.en})` : "");
+  $("sbDialog").showModal();
+}
+$("sbMake").onclick = sbRequest;
+$("sbRedo").onclick = sbRequest;
+$("sbCancel").onclick = () => $("sbDialog").close();
+$("sbGo").onclick = () => {
+  const s = curStory();
+  if (!s) return;
+  const wish = $("sbText").value.trim();
+  const body =
+    `@claude Storybook request from the reader: ${s.sb ? "regenerate" : "make"} the animated ` +
+    `storybook for story ${s.n} (stories/${s.sbFile.replace(/\.storybook\.json$/, ".md")}).\n\n` +
+    (wish ? "Learner's wishes:\n" + wish : "No specific wishes.");
+  const url = `https://github.com/${repoCfg()}/issues/new` +
+    `?title=${encodeURIComponent("Storybook request: story " + s.n)}` +
+    `&body=${encodeURIComponent(body)}`;
+  window.open(url, "_blank");
+  $("sbDialog").close();
 };
 
 /* ---------- dissect a line with Claude ---------- */
