@@ -12,8 +12,23 @@ GitHub repo on your own Claude subscription — this page just renders them.
 `index.html` is a single self-contained page, no build, no backend. It
 renders stories live from any GitHub repo that has a `stories/` folder and a
 `VOCABULARY.md` ledger. Features: story index, adjustable type size,
-spaced/unspaced Thai toggle, per-story new-word chips, light/dark, and a
-"request new story" button that opens a prefilled issue on your story repo.
+spaced/unspaced Thai toggle, per-story new-word chips, light/dark, line-by-line
+listening with your device's Thai voice, and a "request new story" button
+that opens a prefilled issue on your story repo.
+
+**Animated storybooks.** A story with a `stories/story-NN.storybook.json`
+plays as an animated picture book under **🎬 Storybook**: scenes composed
+from the repo's reusable SVG art (`storybook/characters`, `backgrounds`,
+`props`), animated characters (walking, waving, talking, blinking), a slow
+camera drift and crossfades, all synced line by line to the narration —
+dialogue spoken in each character's own voice (pitch/speed from
+`storybook/cast.json`). Three subtitle layers — Thai script, romanization
+(Paiboon-style, with tones), English — toggle independently and are
+remembered per browser; fullscreen and ← → / space work too. **🎨 Make
+storybook** / **↻ Regenerate** open a prefilled issue that the story repo's
+workflow turns into a storybook. The art is sanitized before it's put on the
+page (shapes only — no scripts, styles, text, links or external references).
+The format is specified in the template's `CLAUDE.md`, "Animated storybooks".
 
 Your repo name and (for private repos) a read-only token are stored in your
 browser's localStorage only, and sent only to `api.github.com`.
@@ -45,11 +60,14 @@ bookmark it, or send it to a friend along with the template link below.
   and announces every change.
 - `VOCABULARY.md` — the ledger of every word you know; the single source of
   truth that keeps stories ~90%+ comprehensible.
-- `stories/` — your reading history, one markdown file per story.
+- `stories/` — your reading history, one markdown file per story, plus an
+  optional `story-NN.storybook.json` per story that has an animated storybook.
+- `storybook/` — the storybooks' shared art, drawn by the tutor as SVG.
 - `.github/workflows/claude-story.yml` — turns a "new story" issue into a
   story: reads the method + your profile + your ledger, writes the next
   story, pushes it, and replies on the issue with the story and teaching
-  notes.
+  notes. A second job draws animated storybooks (on request, or for every
+  new story when the profile says `- Storybooks: on`).
 
 Requests in plain language work: "beach theme", "zero new words today",
 "harder", or from-now-on preferences ("~20 new words per story from now
