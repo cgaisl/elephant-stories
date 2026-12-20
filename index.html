@@ -705,6 +705,7 @@ function setupTts(s) {
   $("ttsRateBtn").textContent = curRate() + "×";
   $("ttsBar").classList.toggle("hidden", !SS || !s.lines.length);
   if (SS) populateVoices();
+  else $("sbPlay").classList.add("hidden"); // storybook still steps with ‹ ›
   updateTtsUI();
 }
 function ttsToggle() {
